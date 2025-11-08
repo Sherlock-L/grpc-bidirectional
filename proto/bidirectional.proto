@@ -1,0 +1,55 @@
+syntax = "proto3";
+
+package bidirectional;
+option go_package = "./bidirectional";
+
+// 客户端向服务端发送的消息
+message ClientMessage {
+  string client_id = 1;
+  oneof content {
+    RegisterRequest register = 2;
+    CommandResponse response = 3;
+    Heartbeat heartbeat = 4;
+    string message = 5;  // 新增：客户端发送的文本消息
+  }
+}
+
+// 服务端向客户端发送的消息
+message ServerMessage {
+  oneof content {
+    CommandRequest command = 1;
+    string message = 2;
+  }
+}
+
+// 客户端注册请求
+message RegisterRequest {
+  string client_name = 1;
+  string client_ip = 2;  // 新增：客户端IP
+  repeated string capabilities = 3;
+}
+
+// 服务端命令请求
+message CommandRequest {
+  string command_id = 1;
+  string command = 2;
+  map<string, string> parameters = 3;
+}
+
+// 客户端命令响应
+message CommandResponse {
+  string command_id = 1;
+  bool success = 2;
+  string output = 3;
+  string error = 4;
+}
+
+// 心跳消息
+message Heartbeat {
+  int64 timestamp = 1;
+}
+
+// 双向流式服务
+service BidirectionalService {
+  rpc Communicate(stream ClientMessage) returns (stream ServerMessage);
+}
